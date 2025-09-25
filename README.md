@@ -172,7 +172,62 @@ Encrypted communication begins using the negotiated session key.
 <img width="1024" height="1536" alt="Copilot_20250925_115548" src="https://github.com/user-attachments/assets/bea1cbdb-18e2-4f3c-9777-2c688160671f" />
 
 
+<img width="1280" height="960" alt="image" src="https://github.com/user-attachments/assets/b749a099-e3f1-4487-ad90-8f71deed60ad" />
+
+
+## 🔑 Where RSA Encryption Happens in TLS/SSL (RSA = Asymmetric encryption algorithm) 
+
+
+1. Authentication (Certificates)
+The server presents an X.509 certificate containing its RSA public key.
+
+The client verifies the certificate against trusted Certificate Authorities (CAs).
+
+This step proves the server’s identity.
+
+Here, RSA is used for digital signatures:
+
+The server signs data with its private key.
+
+The client verifies the signature with the public key from the certificate.
+
+2. Key Exchange (TLS ≤ 1.2, RSA Key Exchange)
+In older TLS versions (before TLS 1.3), RSA could be used directly for key exchange.
+
+The client generates a Pre‑Master Secret (PMS), encrypts it with the server’s RSA public key, and sends it to the server.
+
+The server decrypts it with its RSA private key.
+
+Both sides then derive the same session key (used for fast symmetric encryption like AES).
+
+⚠️ Weakness: If the server’s private key is ever compromised, past sessions can be decrypted (no forward secrecy).
+
+3. Modern TLS (TLS 1.3 and most TLS 1.2 setups)
+RSA is no longer used for key exchange (replaced by Diffie‑Hellman / Elliptic Curve Diffie‑Hellman).
+
+RSA is still used for authentication (signing the handshake), but not for encrypting the pre‑master secret.
+
+This provides forward secrecy — even if the RSA private key leaks later, past sessions remain secure.
+
+⚡ Quick Analogy
+RSA in TLS ≤ 1.2 (Key Exchange): Like locking a secret in a box with the server’s public key, only the server can open it with its private key.
+
+RSA in TLS 1.3 (Authentication only): The server just signs a message to prove “Yes, it’s really me,” but the actual secret exchange happens via Diffie‑Hellman.
+
+**diagram** 
+
+<img width="3900" height="3900" alt="image" src="https://github.com/user-attachments/assets/698f10ed-5735-4cb7-abd5-d4597c070f01" />
+
+
 ## Key Takeaway:
+
+Symmetric = fast, but needs secure key sharing.
+
+Asymmetric = solves key sharing, but slow.
+
+RSA = the classic asymmetric algorithm that bridges the two, authenticating servers and securely exchanging symmetric keys.
+
+**Modern TLS = RSA for authentication + Diffie‑Hellman for key exchange + AES for data encryption.**
 
 Protocols = know ports + purpose.
 
